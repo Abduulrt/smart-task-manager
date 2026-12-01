@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="no">
+<head>
+ <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rediger oppgave</title>
+ <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+<section class="form-box">
+
+ <h1>Rediger oppgave</h1>
+
+<form method="POST">
+
+<label>Oppgavenavn</label>
+
+<input
+ type="text"
+name="title"
+value="{{ task.title }}"
+maxlength="200"
+required
+
+ <label>Beskrivelse</label>
+
+<textarea name="description">{{ task.description }}</textarea>
+
+<label>Prioritet</label>
+
+<select name="priority">
+
+<option value="Lav" {% if task.priority == "Lav" %}selected{% endif %}>
+Lav
+</option>
+
+<option value="Middels" {% if task.priority == "Middels" %}selected{% endif %}>
+ Middels
+</option>
+
+<option value="Høy" {% if task.priority == "Høy" %}selected{% endif %}>
+ Høy
+</option>
+
+</select>
+
+<button type="submit">Lagre endringer</button>
+
+</form>
+
+<a href="/" class="back-link">← Tilbake</a>
+
+</section>
+
+</div>
+
+</body>
+</html>

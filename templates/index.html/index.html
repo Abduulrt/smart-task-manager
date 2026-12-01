@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Task Manager</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+<h1>Smart Task Manager</h1>
+<p>Organiser oppgavene dine enkelt.</p>
+</header>
+
+<section class="stats">
+
+<div class="stat-card">
+<h2>{{ total }}</h2>
+<p>Alle oppgaver</p>
+ </div>
+
+<div class="stat-card">
+<h2>{{ completed }}</h2>
+<p>Fullført</p>
+</div>
+
+<div class="stat-card">
+<h2>{{ pending }}</h2>
+<p>Gjenstår</p>
+ </div>
+
+</section>
+
+<section class="form-box">
+
+<h2>Legg til ny oppgave</h2>
+
+<form action="{{ url_for('add_task') }}" method="POST">
+
+<input
+ type="text"
+name="title"
+placeholder="Hva skal du gjøre?"
+maxlength="200"
+required
+>
+
+<textarea
+ name="description"
+ placeholder="Beskrivelse av oppgaven..."
+></textarea>
+
+<select name="priority">
+<option value="Lav">Lav prioritet</option>
+<option value="Middels" selected>Middels prioritet</option>
+ <option value="Høy">Høy prioritet</option>
+</select>
+
+<button type="submit">+ Legg til oppgave</button>
+
+</form>
+
+</section>
+
+<section class="task-section">
+
+ <h2>Mine oppgaver</h2>
+
+ {% for task in tasks %}
+
+<div class="task-card">
+
+<div class="task-info">
+
+<h3>
+{% if task.completed %}
+<del>{{ task.title }}</del>
+{% else %}
+{{ task.title }}
+{% endif %}
+</h3>
+
+<p>{{ task.description }}</p>
+
+<span class="priority {{ task.priority|lower }}">
+{{ task.priority }} prioritet
+</span>
+
+{% if task.completed %}
+<span class="status done">Fullført</span>
+{% else %}
+<span class="status pending-status">Pågår</span>
+{% endif %}
+
+</div>
+
+<div class="actions">
+
+<a href="{{ url_for('complete_task', task_id=task.id) }}">
+                    {% if task.completed %}Angre{% else %}Fullfør{% endif %}
+</a>
+
+<a href="{{ url_for('edit_task', task_id=task.id) }}">
+Rediger
+</a>
+
+<form action="{{ url_for('delete_task', task_id=task.id) }}"
+ method="POST"
+ onsubmit="return confirm('Vil du slette oppgaven?')">
+<button type="submit" class="delete-btn">Slett</button>
+ </form>
+
+</div>
+
+</div>
+
+{% else %}
+
+<p class="empty">!</p>
+
+{% endfor %}
+
+</section>
+
+</div>
+
+</body>
+</html>
