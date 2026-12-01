@@ -2,60 +2,94 @@
 <!DOCTYPE html>
 <html lang="no">
 <head>
- <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Rediger oppgave</title>
- <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rediger oppgave | Smart Tasks</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-
 <body>
 
-<div class="container">
+<div class="edit-container">
 
-<section class="form-box">
+    <div class="edit-card">
 
- <h1>Rediger oppgave</h1>
+        <a href="{{ url_for('index') }}" class="back-link">
+            ← Tilbake til dashboard
+        </a>
 
-<form method="POST">
+        <div class="edit-heading">
+            <span class="edit-icon">✎</span>
+            <h1>Rediger oppgave</h1>
+            <p class="subtitle">Oppdater informasjonen om oppgaven din.</p>
+        </div>
 
-<label>Oppgavenavn</label>
+        <form method="POST"
+              action="{{ url_for('edit_task', task_id=task.id) }}"
+              class="task-form">
 
-<input
- type="text"
-name="title"
-value="{{ task.title }}"
-maxlength="200"
-required
+            <div class="form-group">
+                <label for="title">Oppgavetittel</label>
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    value="{{ task.title }}"
+                    required
+                >
+            </div>
 
- <label>Beskrivelse</label>
+            <div class="form-group">
+                <label for="description">Beskrivelse</label>
+                <textarea
+                    id="description"
+                    name="description"
+                    rows="4"
+                >{{ task.description or '' }}</textarea>
+            </div>
 
-<textarea name="description">{{ task.description }}</textarea>
+            <div class="form-group">
+                <label for="priority">Prioritet</label>
+                <select id="priority" name="priority">
+                    <option value="Low"
+                        {% if task.priority == 'Low' %}selected{% endif %}>
+                        Lav
+                    </option>
 
-<label>Prioritet</label>
+                    <option value="Medium"
+                        {% if task.priority == 'Medium' %}selected{% endif %}>
+                        Middels
+                    </option>
 
-<select name="priority">
+                    <option value="High"
+                        {% if task.priority == 'High' %}selected{% endif %}>
+                        Høy
+                    </option>
+                </select>
+            </div>
 
-<option value="Lav" {% if task.priority == "Lav" %}selected{% endif %}>
-Lav
-</option>
+            <div class="form-group">
+                <label for="due_date">Frist</label>
+                <input
+                    type="date"
+                    id="due_date"
+                    name="due_date"
+                    value="{{ task.due_date or '' }}"
+                >
+            </div>
 
-<option value="Middels" {% if task.priority == "Middels" %}selected{% endif %}>
- Middels
-</option>
+            <div class="form-actions">
+                <a href="{{ url_for('index') }}" class="secondary-button">
+                    Avbryt
+                </a>
 
-<option value="Høy" {% if task.priority == "Høy" %}selected{% endif %}>
- Høy
-</option>
+                <button type="submit" class="primary-button">
+                    Lagre endringer
+                </button>
+            </div>
 
-</select>
+        </form>
 
-<button type="submit">Lagre endringer</button>
-
-</form>
-
-<a href="/" class="back-link">← Tilbake</a>
-
-</section>
+    </div>
 
 </div>
 

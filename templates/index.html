@@ -2,130 +2,221 @@
 <!DOCTYPE html>
 <html lang="no">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Smart Task Manager</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Task Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='script.js') }}" defer></script>
 </head>
-
 <body>
 
 <div class="container">
 
-<header>
-<h1>Smart Task Manager</h1>
-<p>Organiser oppgavene dine enkelt.</p>
-</header>
+    <aside class="sidebar">
+        <div class="logo">✦ Smart Tasks</div>
 
-<section class="stats">
+        <nav>
+            <a href="/" class="nav-link active">▦ Dashboard</a>
+            <a href="#tasks" class="nav-link">☑ Mine oppgaver</a>
+            <a href="#add-task" class="nav-link">＋ Ny oppgave</a>
+        </nav>
 
-<div class="stat-card">
-<h2>{{ total }}</h2>
-<p>Alle oppgaver</p>
- </div>
+        <div class="sidebar-bottom">
+            <p>Smart Task Manager</p>
+            <small>Stay organized. Stay productive.</small>
+        </div>
+    </aside>
 
-<div class="stat-card">
-<h2>{{ completed }}</h2>
-<p>Fullført</p>
-</div>
+    <main class="main-content">
 
-<div class="stat-card">
-<h2>{{ pending }}</h2>
-<p>Gjenstår</p>
- </div>
+        <header class="topbar">
+            <div>
+                <h1>Dashboard</h1>
+                <p class="subtitle">Velkommen tilbake! Her er oversikten din.</p>
+            </div>
+            <div class="profile">👤</div>
+        </header>
 
-</section>
+        <section class="stats">
 
-<section class="form-box">
+            <div class="stat-card">
+                <div class="stat-icon purple">▦</div>
+                <div>
+                    <p>Totale oppgaver</p>
+                    <h2>{{ tasks|length }}</h2>
+                </div>
+            </div>
 
-<h2>Legg til ny oppgave</h2>
+            <div class="stat-card">
+                <div class="stat-icon green">✓</div>
+                <div>
+                    <p>Fullførte</p>
+                    <h2>{{ tasks|selectattr('completed')|list|length }}</h2>
+                </div>
+            </div>
 
-<form action="{{ url_for('add_task') }}" method="POST">
+            <div class="stat-card">
+                <div class="stat-icon orange">◷</div>
+                <div>
+                    <p>Gjenstående</p>
+                    <h2>{{ tasks|rejectattr('completed')|list|length }}</h2>
+                </div>
+            </div>
 
-<input
- type="text"
-name="title"
-placeholder="Hva skal du gjøre?"
-maxlength="200"
-required
->
+        </section>
 
-<textarea
- name="description"
- placeholder="Beskrivelse av oppgaven..."
-></textarea>
+        <section class="task-section" id="tasks">
 
-<select name="priority">
-<option value="Lav">Lav prioritet</option>
-<option value="Middels" selected>Middels prioritet</option>
- <option value="Høy">Høy prioritet</option>
-</select>
+            <div class="section-header">
+                <div>
+                    <h2>Mine oppgaver</h2>
+                    <p class="subtitle">Hold oversikt over det du skal gjøre.</p>
+                </div>
+            </div>
 
-<button type="submit">+ Legg til oppgave</button>
+            <div class="filter-bar">
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Søk etter oppgaver..."
+                >
 
-</form>
+                <select id="filterSelect">
+                    <option value="all">Alle oppgaver</option>
+                    <option value="active">Aktive</option>
+                    <option value="completed">Fullførte</option>
+                </select>
+            </div>
 
-</section>
+            <div class="task-list">
 
-<section class="task-section">
+                {% for task in tasks %}
+                <div class="task-card {% if task.completed %}completed{% endif %}"
+                     data-title="{{ task.title|lower }}"
+                     data-completed="{{ 'true' if task.completed else 'false' }}">
 
- <h2>Mine oppgaver</h2>
+                    <div class="task-info">
 
- {% for task in tasks %}
+                        <form action="{{ url_for('toggle_task', task_id=task.id) }}"
+                              method="POST">
+                            <button type="submit" class="check-button"
+                                    title="Endre status">
+                                {% if task.completed %}✓{% else %}○{% endif %}
+                            </button>
+                        </form>
 
-<div class="task-card">
+                        <div>
+                            <h3>{{ task.title }}</h3>
 
-<div class="task-info">
+                            {% if task.description %}
+                            <p>{{ task.description }}</p>
+                            {% endif %}
 
-<h3>
-{% if task.completed %}
-<del>{{ task.title }}</del>
-{% else %}
-{{ task.title }}
-{% endif %}
-</h3>
+                            <div class="task-meta">
+                                {% if task.priority %}
+                                <span class="priority {{ task.priority|lower }}">
+                                    {{ task.priority }}
+                                </span>
+                                {% endif %}
 
-<p>{{ task.description }}</p>
+                                {% if task.due_date %}
+                                <span class="due-date">◷ {{ task.due_date }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
 
-<span class="priority {{ task.priority|lower }}">
-{{ task.priority }} prioritet
-</span>
+                    </div>
 
-{% if task.completed %}
-<span class="status done">Fullført</span>
-{% else %}
-<span class="status pending-status">Pågår</span>
-{% endif %}
+                    <div class="task-actions">
+                        <a href="{{ url_for('edit_task', task_id=task.id) }}"
+                           class="action-button edit">✎</a>
 
-</div>
+                        <form action="{{ url_for('delete_task', task_id=task.id) }}"
+                              method="POST"
+                              onsubmit="return confirm('Vil du slette denne oppgaven?')">
+                            <button type="submit" class="action-button delete">
+                                ✕
+                            </button>
+                        </form>
+                    </div>
 
-<div class="actions">
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <div>📋</div>
+                    <h3>Ingen oppgaver ennå</h3>
+                    <p>Legg til din første oppgave nedenfor!</p>
+                </div>
+                {% endfor %}
 
-<a href="{{ url_for('complete_task', task_id=task.id) }}">
-                    {% if task.completed %}Angre{% else %}Fullfør{% endif %}
-</a>
+            </div>
 
-<a href="{{ url_for('edit_task', task_id=task.id) }}">
-Rediger
-</a>
+            <p id="noResults" class="empty-message" hidden>
+                Ingen oppgaver samsvarer med søket.
+            </p>
 
-<form action="{{ url_for('delete_task', task_id=task.id) }}"
- method="POST"
- onsubmit="return confirm('Vil du slette oppgaven?')">
-<button type="submit" class="delete-btn">Slett</button>
- </form>
+        </section>
 
-</div>
+        <section class="add-section" id="add-task">
 
-</div>
+            <h2>＋ Legg til ny oppgave</h2>
+            <p class="subtitle">Hva ønsker du å få gjort?</p>
 
-{% else %}
+            <form action="{{ url_for('add_task') }}" method="POST"
+                  class="task-form">
 
-<p class="empty">!</p>
+                <div class="form-group">
+                    <label for="title">Oppgavetittel</label>
+                    <input
+                        type="text"
+                        id="title"
+                        name="title"
+                        placeholder="F.eks. Fullføre prosjektet"
+                        required
+                    >
+                </div>
 
-{% endfor %}
+                <div class="form-group">
+                    <label for="description">Beskrivelse</label>
+                    <textarea
+                        id="description"
+                        name="description"
+                        placeholder="Beskriv oppgaven..."
+                        rows="3"
+                    ></textarea>
+                </div>
 
-</section>
+                <div class="form-row">
+
+                    <div class="form-group">
+                        <label for="priority">Prioritet</label>
+                        <select id="priority" name="priority">
+                            <option value="Low">Lav</option>
+                            <option value="Medium" selected>Middels</option>
+                            <option value="High">Høy</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="due_date">Frist</label>
+                        <input type="date" id="due_date" name="due_date">
+                    </div>
+
+                </div>
+
+                <button type="submit" class="primary-button">
+                    + Legg til oppgave
+                </button>
+
+            </form>
+
+        </section>
+
+        <footer>
+            <p>© 2026 Smart Task Manager. Stay productive ✦</p>
+        </footer>
+
+    </main>
 
 </div>
 
